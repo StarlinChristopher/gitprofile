@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { AiOutlineFork, AiOutlineStar, AiOutlineGithub } from 'react-icons/ai';
 import { MdInsertLink } from 'react-icons/md';
 import { ga, getLanguageColor, skeleton } from '../../utils';
@@ -17,6 +17,31 @@ const GithubProjectCard = ({
   limit: number;
   googleAnalyticsId?: string;
 }) => {
+  const [selectedLanguage, setSelectedLanguage] = useState('All');
+  const [search, setSearch] = useState('');
+  const languages = useMemo(
+    () =>
+      [
+        ...new Set(
+          githubProjects.map((project) => project.language).filter(Boolean),
+        ),
+      ].sort(),
+    [githubProjects],
+  );
+  const filteredProjects = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+    return githubProjects.filter((project) => {
+      const matchesLanguage =
+        selectedLanguage === 'All' || project.language === selectedLanguage;
+      const matchesSearch =
+        !normalizedSearch ||
+        `${project.name} ${project.description}`
+          .toLowerCase()
+          .includes(normalizedSearch);
+      return matchesLanguage && matchesSearch;
+    });
+  }, [githubProjects, search, selectedLanguage]);
+
   if (!loading && githubProjects.length === 0) {
     return;
   }
@@ -72,9 +97,10 @@ const GithubProjectCard = ({
   };
 
   const renderProjects = () => {
-    return githubProjects.map((item, index) => (
+    return filteredProjects.map((item, index) => (
       <a
-        className="card shadow-md card-sm bg-base-100 cursor-pointer"
+        className="card shadow-md card-sm bg-base-100 cursor-pointer project-card-motion"
+        style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
         href={item.html_url}
         key={index}
         onClick={(e) => {
@@ -157,15 +183,67 @@ const GithubProjectCard = ({
                   <div className="text-base-content/60 text-xs sm:text-sm mt-1 truncate">
                     {loading
                       ? skeleton({ widthCls: 'w-32', heightCls: 'h-4' })
-                      : `Showcasing ${githubProjects.length} featured repositories`}
+                      : `Showing ${filteredProjects.length} of ${githubProjects.length} repositories`}
                   </div>
                 </div>
               </div>
             </div>
 
+            {!loading && githubProjects.length > 0 && (
+              <div className="mb-6 flex flex-col sm:flex-row gap-3 sm:items-center">
+                <span
+                  className="text-sm text-base-content/60"
+                  aria-live="polite"
+                >
+                  {filteredProjects.length} shown
+                </span>
+                <input
+                  aria-label="Search repositories"
+                  className="input input-bordered input-sm"
+                  placeholder="Search projects"
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+                <label className="sr-only" htmlFor="project-language-filter">
+                  Filter by language
+                </label>
+                <select
+                  id="project-language-filter"
+                  className="select select-bordered select-sm"
+                  value={selectedLanguage}
+                  onChange={(event) => setSelectedLanguage(event.target.value)}
+                >
+                  <option value="All">All languages</option>
+                  {languages.map((language) => (
+                    <option key={language} value={language}>
+                      {language}
+                    </option>
+                  ))}
+                </select>
+                {(search || selectedLanguage !== 'All') && (
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    type="button"
+                    onClick={() => {
+                      setSearch('');
+                      setSelectedLanguage('All');
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* Projects Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {loading ? renderSkeleton() : renderProjects()}
+              {!loading && filteredProjects.length === 0 && (
+                <p className="col-span-full py-8 text-center text-base-content/60">
+                  No projects match those filters.
+                </p>
+              )}
             </div>
           </div>
         </div>

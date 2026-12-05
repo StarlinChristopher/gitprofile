@@ -40,6 +40,13 @@ import PublicationCard from './publication-card';
  * @param {AxiosError} error - the axios error carrying the response headers
  * @return {string | null} humanized reset time, or null when unavailable
  */
+const githubApiUrl = (path: string): string => {
+  if (import.meta.env.DEV) {
+    return `/api/github${path}`;
+  }
+  return `https://api.github.com${path}`;
+};
+
 const formatRateLimitReset = (error: AxiosError): string | null => {
   const rawReset = error.response?.headers?.['x-ratelimit-reset'];
 
@@ -97,7 +104,9 @@ const GitProfileContent = ({
             .join('');
 
         const query = `user:${sanitizedConfig.github.username}+fork:${!sanitizedConfig.projects.github.automatic.exclude.forks}${excludeRepo}`;
-        const url = `https://api.github.com/search/repositories?q=${query}&sort=${sanitizedConfig.projects.github.automatic.sortBy}&per_page=${sanitizedConfig.projects.github.automatic.limit}&type=Repositories`;
+        const url = githubApiUrl(
+          `/search/repositories?q=${query}&sort=${sanitizedConfig.projects.github.automatic.sortBy}&per_page=${sanitizedConfig.projects.github.automatic.limit}&type=Repositories`,
+        );
 
         const repoResponse = await axios.get(url, {
           headers: { 'Content-Type': 'application/vnd.github.v3+json' },
@@ -113,7 +122,9 @@ const GitProfileContent = ({
           .map((project) => `+repo:${project}`)
           .join('');
 
-        const url = `https://api.github.com/search/repositories?q=${repos}+fork:true&type=Repositories`;
+        const url = githubApiUrl(
+          `/search/repositories?q=${repos}+fork:true&type=Repositories`,
+        );
 
         const repoResponse = await axios.get(url, {
           headers: { 'Content-Type': 'application/vnd.github.v3+json' },
@@ -161,7 +172,7 @@ const GitProfileContent = ({
       setError(null);
 
       const response = await axios.get(
-        `https://api.github.com/users/${sanitizedConfig.github.username}`,
+        githubApiUrl(`/users/${sanitizedConfig.github.username}`),
       );
       const data = response.data;
 

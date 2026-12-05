@@ -25,10 +25,10 @@ const AvatarCard: React.FC<AvatarCardProps> = ({
   resumeFileUrl,
 }): React.JSX.Element => {
   return (
-    <div className="card shadow-lg card-sm bg-base-100">
+    <div className="card shadow-lg card-sm bg-base-100 profile-card-motion">
       <div className="grid place-items-center py-8">
         {loading || !profile ? (
-          <div className="avatar opacity-90">
+          <div className="avatar opacity-90 profile-avatar-motion">
             <div className="mb-8 rounded-full w-32 h-32">
               {skeleton({
                 widthCls: 'w-full',
@@ -38,9 +38,9 @@ const AvatarCard: React.FC<AvatarCardProps> = ({
             </div>
           </div>
         ) : (
-          <div className="avatar opacity-90">
+          <div className="avatar opacity-90 profile-avatar-motion">
             <div
-              className={`mb-8 rounded-full w-32 h-32 ${
+              className={`mb-8 rounded-full w-32 h-32 profile-avatar-image ${
                 avatarRing
                   ? 'ring-3 ring-primary ring-offset-base-100 ring-offset-2'
                   : ''
