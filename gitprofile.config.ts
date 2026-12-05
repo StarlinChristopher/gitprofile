@@ -8,9 +8,9 @@ const CONFIG = {
     github: {
       display: true,
       header: 'GitHub Projects',
-      mode: 'manual',
+      mode: 'automatic',
       automatic: {
-        sortBy: 'stars',
+        sortBy: 'updated',
         limit: 8,
         exclude: {
           forks: true,
