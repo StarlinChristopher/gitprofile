@@ -24,7 +24,9 @@ import CertificationCard from './certification-card';
 import { GithubProject } from '../interfaces/github-project';
 import GithubProjectCard from './github-project-card';
 import ExternalProjectCard from './external-project-card';
-import BlogCard from './blog-card';
+import { lazy, Suspense } from 'react';
+
+const BlogCard = lazy(() => import('./blog-card'));
 import Footer from './footer';
 import PublicationCard from './publication-card';
 
@@ -291,11 +293,13 @@ const GitProfileContent = ({
                     />
                   )}
                   {sanitizedConfig.blog.display && (
-                    <BlogCard
-                      loading={loading}
-                      googleAnalyticsId={sanitizedConfig.googleAnalytics.id}
-                      blog={sanitizedConfig.blog}
-                    />
+                    <Suspense fallback={null}>
+                      <BlogCard
+                        loading={loading}
+                        googleAnalyticsId={sanitizedConfig.googleAnalytics.id}
+                        blog={sanitizedConfig.blog}
+                      />
+                    </Suspense>
                   )}
                 </div>
               </div>
