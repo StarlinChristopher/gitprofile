@@ -4,11 +4,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: api-runtime
+    container_name: gitprofile-app-1
     restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      SERVE_STATIC: "1"
+      API_HOST: 0.0.0.0
+      API_PORT: "4174"
     expose:
       - "4174"
-    networks:
-      - internal
     healthcheck:
       test:
         - CMD
@@ -17,28 +22,40 @@ services:
         - "fetch('http://127.0.0.1:4174/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
       interval: 30s
       timeout: 5s
-      retries: 3
       start_period: 10s
+      retries: 3
+    networks:
+      - internal
 
   nginx:
-    image: nginx:stable-alpine
+    image: ${WEB_IMAGE:-gitprofile-web:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: nginx-runtime
+      args:
+        VITE_BASE: ${VITE_BASE:-/}
+    container_name: gitprofile-nginx-1
     restart: unless-stopped
     depends_on:
       app:
         condition: service_healthy
     ports:
-      - "${HTTP_PORT:-8080}:80"
+      - "8080:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-    networks:
-      - internal
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/healthz || exit 1"]
+      test:
+        - CMD-SHELL
+        - wget -q --spider http://127.0.0.1/healthz || exit 1
       interval: 30s
       timeout: 5s
-      retries: 3
       start_period: 5s
+      retries: 3
+    networks:
+      - internal
 
 networks:
   internal:
+    name: gitprofile_internal
     driver: bridge
