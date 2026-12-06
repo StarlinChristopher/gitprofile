@@ -6,7 +6,7 @@ import { createHtmlPlugin } from 'vite-plugin-html';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: CONFIG.base || '/',
+  base: process.env.VITE_BASE || CONFIG.base || '/',
   server: {
     host: '127.0.0.1',
     port: Number(process.env.VITE_PORT) || 5173,

@@ -1,0 +1,32 @@
+# Dependencies and generated artifacts
+node_modules/
+dist/
+dist-ssr/
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Version control and local tooling
+.git/
+.github/
+.vscode/
+.idea/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.ssh/
+secrets/
+
+# Logs and OS/editor files
+*.log
+.DS_Store
+Thumbs.db

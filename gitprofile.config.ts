@@ -27,8 +27,9 @@ const CONFIG = {
     },
   },
   seo: {
-    title: 'Starlin Tirkey | GitHub Portfolio',
-    description: 'Projects and work by Starlin Tirkey.',
+    title: 'Starlin Christopher | GitHub Portfolio',
+    description:
+      'Cloud, DevOps, and software development projects by Starlin Christopher.',
     imageURL: '',
   },
   social: {
@@ -49,14 +50,21 @@ const CONFIG = {
     stackoverflow: '',
     discord: '',
     telegram: '',
-    website: '',
+    website: 'https://starlinchristopher.github.io/gitprofile/',
     phone: '',
     email: '',
   },
   resume: {
     fileUrl: '',
   },
-  skills: [],
+  skills: [
+    'AWS',
+    'Cloud Computing',
+    'DevOps',
+    'Git',
+    'GitHub',
+    'Software Development',
+  ],
   experiences: [],
   certifications: [],
   educations: [],
