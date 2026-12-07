@@ -3,18 +3,13 @@ import { hotjar } from 'react-hotjar';
 import { LOCAL_STORAGE_KEY_NAME } from '../constants';
 
 import { DEFAULT_THEMES } from '../constants/default-themes';
+export { isDarkishTheme } from './theme';
 import colors from '../data/colors.json';
 import {
   SanitizedConfig,
   SanitizedHotjar,
   SanitizedThemeConfig,
 } from '../interfaces/sanitized-config';
-
-export const isDarkishTheme = (appliedTheme: string): boolean => {
-  return ['dark', 'halloween', 'forest', 'black', 'luxury', 'dracula'].includes(
-    appliedTheme,
-  );
-};
 
 type EventParams = {
   [key: string]: string;

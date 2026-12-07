@@ -1,0 +1,8 @@
+﻿scan:
+  skip-dirs:
+    - node_modules
+    - dist
+    - dev-dist
+    - dist-ssr
+    - test-results
+    - playwright-report

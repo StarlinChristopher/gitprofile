@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "slide-wright": {
+      "commit": "501218dad773ab3cfc48f3c6b8007970b4d032ab",
+      "computedHash": "5cf911fefb1590375ddbe11e10fea1c5e0bc4a0219b94212695457db4f6ca901",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "arifszn/slide-wright",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

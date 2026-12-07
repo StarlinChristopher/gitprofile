@@ -14,7 +14,7 @@ Do not invent values. Leave anything the user does not supply as an empty string
 
 ```shell
 gh auth status   # is the GitHub CLI authenticated?
-node --version   # Node.js 20+ is required either way
+node --version   # Node.js 22 is required either way
 ```
 
 - **Path A — GitHub Pages** (requires an authenticated `gh`): the portfolio lives in the user's own fork and redeploys automatically on every commit. Prefer this when `gh` is available.
@@ -61,7 +61,7 @@ npm run build
 
 All four must pass. The deploy workflow runs `npm run build`, so a build failure breaks the deploy; keep lint and formatting clean too, since pull-request CI enforces them. `npm run prettier:fix` fixes formatting.
 
-Optionally run `npm run dev` and confirm the site loads at `http://localhost:5173<base>`.
+Optionally run `npm run dev` and confirm the site loads at `http://127.0.0.1:5173<base>`.
 
 ### A5. Commit and push
 

@@ -1,82 +1,82 @@
 # AGENTS.md
 
-Guidance for AI coding agents working in this repository.
+Guidance for coding agents working in this repository.
 
-## What this project is
+## Project overview
 
-GitProfile is a **fork-first portfolio template**. It builds a portfolio site from a GitHub username: the profile, avatar, bio and repositories are fetched from the public GitHub API at runtime, so there is no database and no backend.
+GitProfile is a React and TypeScript portfolio built with Vite. The profile and repository data are fetched from the GitHub API at runtime. In development, Vite proxies `/api/github` to the local Express API proxy in `server/dev-api.ts`; production builds call GitHub directly from the browser. There is no application database.
 
-Most people arrive here by forking the repo and deploying it to GitHub Pages. Assume that is the task unless told otherwise.
+This checkout is already configured as a portfolio. Keep its current identity and deployment settings unless the task asks to change them.
 
-## Customizing a portfolio: edit one file
+## Configuration
 
-**`gitprofile.config.ts` is the only file that needs to change to customize a portfolio.** Do not edit anything under `src/` to change someone's name, links, jobs, skills or projects — every one of those is a config value.
+- `gitprofile.config.ts` holds portfolio content, links, SEO, analytics, blog settings, themes, PWA setting, and the Vite deployment `base`.
+- `github.username` is required. Optional sections are generally hidden when their values are empty; check the matching rendering logic and config types before changing that behavior.
+- `base` is consumed by `vite.config.ts` (with `VITE_BASE` taking precedence), so it affects generated asset paths and requires a rebuild. Use `/` for a domain-root deployment and `/<REPO_NAME>/` for a GitHub Pages project site. Docker builds accept `VITE_BASE` as a build argument.
+- When changing config shape, update `gitprofile.config.ts`, `src/interfaces/sanitized-config.tsx`, `src/utils/index.tsx` (`getSanitizedConfig()`), and the relevant README documentation. The README example is maintained separately and may not match the checked-in config exactly; do not assume it is a verbatim copy.
 
-`github.username` is the only required option. Every other section can be left empty or as an empty array, which hides that section from the rendered page.
+## Project layout
 
-### The `base` option is the most common source of breakage
+| Path                                         | Purpose                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| `gitprofile.config.ts`                       | Active portfolio configuration                                           |
+| `src/components/gitprofile.tsx`              | Root UI and GitHub profile/repository loading                            |
+| `src/components/*/`                          | Portfolio sections and cards                                             |
+| `src/interfaces/`                            | Data and sanitized config TypeScript interfaces                          |
+| `src/utils/index.tsx`                        | Config sanitization and shared helpers                                   |
+| `src/constants/default-themes.tsx`           | Default selectable theme names                                           |
+| `src/assets/index.css`                       | Tailwind, daisyUI, and custom theme CSS                                  |
+| `server/dev-api.ts`                          | Local GitHub API proxy; can also serve built files when `SERVE_STATIC=1` |
+| `tests/`                                     | Playwright end-to-end tests                                              |
+| `.github/workflows/`                         | Pages deployment and CI workflows                                        |
+| `Dockerfile`, `docker-compose.yml`, `nginx/` | Optional containerized static-site/API deployment                        |
 
-`base` must match the deployment target, or the site builds fine and then loads without CSS or JavaScript:
+There are 36 configured themes: 35 daisyUI themes and the custom `procyon` theme. The dropdown is controlled by `themeConfig.themes` in the config; custom theme definitions are in `src/assets/index.css`. Update both README theme counts if the available themes change.
 
-- Deploying to `https://<USERNAME>.github.io` → `base: '/'`
-- Deploying to `https://<USERNAME>.github.io/<REPO_NAME>` → `base: '/<REPO_NAME>/'` (leading and trailing slash)
-- Deploying to Vercel, Netlify or a custom domain → `base: '/'`
+## Development and checks
 
-It is read by `vite.config.ts`, not by the React app, so a change to it only takes effect on rebuild. Note that `base` is deliberately absent from the `SanitizedConfig` interface for this reason.
+Node.js 22 is used in CI and Docker; use Node.js 22 for local development to match the verified toolchain.
 
-## Layout
-
-| Path                                  | What lives there                                                 |
-| ------------------------------------- | ---------------------------------------------------------------- |
-| `gitprofile.config.ts`                | All user-facing configuration                                    |
-| `src/components/gitprofile.tsx`       | Root component; GitHub API calls and data fetching               |
-| `src/components/*/`                   | One folder per portfolio section (avatar, skills, experience, …) |
-| `src/interfaces/sanitized-config.tsx` | The config schema, as TypeScript interfaces                      |
-| `src/utils/index.tsx`                 | `getSanitizedConfig()` — applies defaults and validates config   |
-| `src/constants/default-themes.tsx`    | The list of selectable themes                                    |
-| `src/assets/index.css`                | Tailwind and daisyUI setup, plus custom themes                   |
-
-## Themes
-
-There are 36 themes: 35 from daisyUI plus one custom theme, `procyon`.
-
-The selectable list lives in `themeConfig.themes` in `gitprofile.config.ts`; removing an entry takes it out of the dropdown. Custom themes are defined as `@plugin "daisyui/theme"` blocks in `src/assets/index.css` — `procyon` is the worked example to copy.
-
-If you add or remove a theme, update the count in `README.md`, which states it in two places.
-
-## Adding a config option
-
-Changing the shape of the config means touching four places, in this order:
-
-1. `gitprofile.config.ts` — add the option with a sensible default and a comment
-2. `src/interfaces/sanitized-config.tsx` — add it to the matching interface
-3. `src/utils/index.tsx` — handle it in `getSanitizedConfig()` so a missing value falls back safely
-4. `README.md` — the config block under **Customization** is a verbatim copy of `gitprofile.config.ts`, so update it there too, and add or extend the relevant `###` section
-
-Step 4 matters: the README block and the config file are kept in sync by hand and drift easily.
-
-## Commands
-
-```shell
-npm install
-npm run dev        # dev server at http://localhost:5173/gitprofile/ (path follows `base`)
-npm run lint       # eslint, --max-warnings 0
-npm run prettier   # format check
-npm run build      # tsc + vite build
+```sh
+npm ci                 # install from the lockfile
+npm run dev            # starts API proxy and Vite together
+npm run dev:api        # local API proxy alone, default 127.0.0.1:4174
+npm run dev:vite       # Vite alone, default 127.0.0.1:5173
+npm run test:e2e       # Playwright suite
+npx playwright install # install local browser binaries if needed
+npm run lint           # ESLint, zero warnings allowed
+npm run prettier       # Prettier check
+npm run build          # TypeScript check, then Vite production build
 ```
 
-CI runs `lint`, `prettier` and `build` on every pull request, all three of which must pass; the deploy workflow on `main` runs only `build`. Run all three before finishing a change. `npm run prettier:fix` and `npm run lint:fix` apply fixes automatically.
+Vite defaults to `http://127.0.0.1:5173` and this checkout's configured base path is `/gitprofile/`. The Playwright configuration starts `dev:vite` and expects `http://127.0.0.1:5173/gitprofile/`; Playwright routes GitHub API responses in tests. It defines six projects: Chromium, Firefox, WebKit, and three mobile profiles. Local runs use Playwright's default worker count; CI sets one worker and installs Chromium, Firefox, and WebKit before running the suite.
 
-There is no test suite. `npm run build` is the strongest correctness signal available, so do not claim behavior is verified beyond what it actually checks.
+Windows helper scripts are under `scripts/`:
 
-## Things worth knowing
+- `test-low-resource.ps1` runs Playwright with one worker, line reporting, and tracing off. It runs Chromium only by default; `-AllProjects` runs all configured projects. `-CleanArtifacts` removes generated test/cache output.
+- `free-memory.ps1 -ListOnly` reports large processes and selected cleanup targets without stopping anything. Test-process cleanup is scoped to commands whose command line contains this repository path. `-CloseBrowsers`, `-CloseVSCode`, and `-CloseIntelliJ` explicitly opt in to closing those user applications.
+- `optimize-resources.ps1` is preview-safe with `-WhatIf`. Cleanup and process termination are opt-in switches. Repo process/browser cleanup must be scoped to this repository; `-StopRepoBrowserProcesses` (legacy alias `-StopAllBrowserProcesses`) only targets Playwright browser command lines that include this repository path. `-StopAllBrowserProcesses` is not intended to close unrelated browser sessions. `-CleanNpmCache` clears the user-wide npm cache; use only when that side effect is intended. `-CleanUserTemp` removes aged user temp items and should be used cautiously.
 
-- **GitHub API rate limits.** Requests are unauthenticated, so a dev session that reloads repeatedly will hit HTTP 403 rate limiting. That is expected and is not a bug in the code.
-- **Node.js 20+** is required, driven by Vite 7 and ESLint 10. CI uses Node 22.
-- **Blog posts** come from Medium or dev.to via `@arifszn/blog-js`. `blog.limit` defaults to 5 and is not capped in this codebase; the documented maximum of 10 comes from the upstream source.
-- **`dist/` is generated** and git-ignored. Deployment builds it in CI; never commit it.
-- **Deployment** is `.github/workflows/deploy.yml`, triggered on push to `main`. GitHub Pages must have **Source** set to **GitHub Actions**.
+The `test-deploy.yml` workflow runs on pushes to `main`, pull requests targeting `main`, and manual dispatch. It performs `npm audit --audit-level=moderate`, Playwright end-to-end tests, lint, Prettier check, and build. The separate Pages deployment workflow runs on pushes to `main` and manual dispatch; it installs with `npm ci`, builds `dist/`, and deploys that artifact to GitHub Pages. Run lint, Prettier, build, and relevant end-to-end tests for code changes when practical; report any checks not run. Do not use `lint:fix` or `prettier:fix` unless asked, since they rewrite files.
 
-## Conventions
+## Deployment and generated output
 
-Match the surrounding code. TypeScript throughout, function components with hooks, Tailwind utility classes with daisyUI semantic colors (`bg-base-100`, `text-primary`) rather than hard-coded palette values, so that all 36 themes keep working. Formatting is Prettier's, enforced in CI — do not hand-format.
+- `.github/workflows/deploy.yml` deploys to GitHub Pages using Actions. The repository's Pages source must be set to **GitHub Actions**.
+- The Docker build has separate `api-runtime` and `nginx-runtime` stages. `docker-compose.yml` exposes Nginx at port 8080 and proxies `/api/github/` to the API service. Set `VITE_BASE` appropriately when building for a non-root path.
+- `dist/` and Playwright reports/results are generated and ignored. Do not commit generated output.
+- Unauthenticated GitHub API requests can be rate-limited (HTTP 403). The application displays a rate-limit error; this is not necessarily a code defect.
+- Blog articles are loaded through `@arifszn/blog-js`. The default sanitized limit is 5; the current README says the upstream-supported maximum is 10.
+
+## Agents, delegation, and skills
+
+Codex project subagents are configured in `.codex/agents/`; `.codex/config.toml` enables delegation with a four-agent concurrency cap. Available specialists are `project_explorer` (read-only architecture tracing), `code_reviewer` (read-only risk review), `feature_implementer` (bounded implementation), and `test_specialist` (Playwright and check diagnosis). OpenCode subagents live in `.opencode/agents/`; explorer and reviewer profiles deny edits and shell use, while the test specialist denies edits. Keep delegation scoped to independent tasks; prefer read-only parallel exploration/review/testing, and assign overlapping file edits to one writer to avoid conflicts.
+
+Reusable project skills live in `.agents/skills/`: `project-maintenance` for application changes, `portfolio-configuration` for portfolio settings, `browser-testing` for Playwright, and `deployment-operations` for Pages/Docker/Nginx. OpenCode explicitly scans this directory through the root `opencode.json`. The primary agent and any delegated subagent should follow applicable skills along with this file. `CLAUDE.md` and `GEMINI.md` import this shared guidance.
+
+After any application-code change, run all four checks: `npm run lint`, `npm run prettier`, `npm run build`, and `npm run test:e2e`. Do not mark checks complete unless they passed; report failures and any checks not run.
+
+## Code conventions and repository care
+
+Use TypeScript and match nearby React component patterns. Prefer daisyUI semantic theme classes (such as `bg-base-100` and `text-primary`) so the configured themes remain supported. Prettier settings are in `.prettierrc`; ESLint and Prettier checks are part of CI.
+
+Inspect `git status` before editing. Preserve unrelated user changes, and keep task edits limited to the requested files. Do not treat `README.md` examples or older guidance as authoritative when they conflict with the active config, package scripts, source, or workflows.

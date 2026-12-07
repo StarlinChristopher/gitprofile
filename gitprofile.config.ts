@@ -22,14 +22,21 @@ const CONFIG = {
       },
     },
     external: {
-      header: 'Projects',
-      projects: [],
+      header: 'Projects & Services',
+      projects: [
+        {
+          title: 'Visual Studio Extension Development (VSIX)',
+          description:
+            'Services offered: Visual Studio extension design, implementation, debugging, testing, VSIX packaging, and publishing.',
+          link: 'https://github.com/StarlinChristopher',
+        },
+      ],
     },
   },
   seo: {
     title: 'Starlin Christopher | GitHub Portfolio',
     description:
-      'Cloud, DevOps, and software development projects by Starlin Christopher.',
+      'React, TypeScript, and Vite projects by Starlin Christopher, including modern web development with Tailwind CSS, Docker, testing tools, and Microsoft Visual Studio extension packaging.',
     imageURL: '',
   },
   social: {
@@ -58,12 +65,18 @@ const CONFIG = {
     fileUrl: '',
   },
   skills: [
-    'AWS',
-    'Cloud Computing',
-    'DevOps',
+    'React',
+    'TypeScript',
+    'Vite',
+    'Tailwind CSS',
+    'daisyUI',
     'Git',
     'GitHub',
-    'Software Development',
+    'Docker',
+    'Playwright',
+    'Vitest',
+    'Microsoft Visual Studio',
+    'VSIX Package Development',
   ],
   experiences: [],
   certifications: [],

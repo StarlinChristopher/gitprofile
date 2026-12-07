@@ -1,0 +1,17 @@
+---
+description: Shared GitProfile project instructions for coding agents
+alwaysApply: true
+---
+
+Follow the root `AGENTS.md` as the source of truth for architecture, conventions, and validation. Read applicable workflows in `.agents/skills/`: `project-maintenance`, `portfolio-configuration`, `browser-testing`, or `deployment-operations`.
+
+## Tech stack
+
+- React 19 + TypeScript
+- Vite 8
+- Tailwind CSS 4 + daisyUI 5
+- Playwright E2E
+- ESLint + Prettier
+- Node.js 22 in CI/Docker (local Node 20+ per README)
+
+Inspect `git status` before editing and preserve unrelated changes. Keep changes scoped to the request. After any application-code change, run `npm run lint`, `npm run prettier`, `npm run build`, and `npm run test:e2e`; report unrun or failing checks accurately. Do not commit generated `dist/`, `test-results/`, or Playwright reports.

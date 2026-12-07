@@ -6,19 +6,36 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-plugin-prettier/recommended';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-ssr', 'dev-dist', 'node_modules'] },
+  {
+    ignores: [
+      'dist',
+      'dist-ssr',
+      'dev-dist',
+      'node_modules',
+      'test-results',
+      'playwright-report',
+      'playwright/.cache',
+      'coverage',
+      '.agents/skills/slide-wright',
+      '.continue/skills/slide-wright',
+      '.junie/skills/slide-wright',
+    ],
+  },
+  {
+    files: ['**/*.{js,mjs,cjs,ts,tsx}'],
+    extends: [js.configs.recommended, prettier],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...globals.browser, ...globals.node },
+    },
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
-      js.configs.recommended,
       ...tseslint.configs.recommended,
       reactHooks.configs.flat['recommended-latest'],
-      prettier,
     ],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: { ...globals.browser, ...globals.node },
-    },
     plugins: { 'react-refresh': reactRefresh },
     rules: {
       'react-refresh/only-export-components': [

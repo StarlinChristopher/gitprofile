@@ -5,6 +5,9 @@ coverage/
 test-results/
 playwright-report/
 playwright/.cache/
+.agents/skills/slide-wright/
+.continue/skills/slide-wright/
+.junie/skills/slide-wright/
 *.log
 .env
 .env.*

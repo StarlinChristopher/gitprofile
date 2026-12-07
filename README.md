@@ -115,7 +115,7 @@ As this is a Vite project, you can also host your website to Netlify, Vercel, He
 
 ### Setting up locally
 
-> Requires Node.js `20+`.
+> Requires Node.js 22, matching the version used in CI and Docker.
 
 - Clone the project and change directory.
 
@@ -136,7 +136,7 @@ As this is a Vite project, you can also host your website to Netlify, Vercel, He
   npm run dev
   ```
 
-- Finally, visit `http://localhost:5173/gitprofile/` from your browser.
+- Finally, visit `http://127.0.0.1:5173/gitprofile/` from your browser.
 
 > Alternatively, you can set up and run the project using Docker with **[Vail](https://github.com/arifszn/vail)**, a powerful tool for local development of JavaScript/TypeScript Apps.
 
