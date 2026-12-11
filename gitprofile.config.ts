@@ -77,6 +77,11 @@ const CONFIG = {
     'Vitest',
     'Microsoft Visual Studio',
     'VSIX Package Development',
+    '.NET',
+    'MSBuild',
+    'PowerShell',
+    'winget',
+    'Windows',
   ],
   experiences: [],
   certifications: [],
@@ -86,6 +91,16 @@ const CONFIG = {
     source: 'dev',
     username: '',
     limit: 2,
+  },
+  redditGallery: {
+    enabled: true,
+    subreddit: 'wallpaper',
+    limit: 6,
+  },
+  assistant: {
+    enabled: true,
+    title: 'Ask my portfolio assistant',
+    model: 'Qwen/Qwen2.5-1.5B-Instruct',
   },
   googleAnalytics: {
     id: '',
@@ -135,7 +150,7 @@ const CONFIG = {
       'procyon',
     ],
   },
-  footer: `Made with <a class="text-primary" href="https://github.com/StarlinChristopher/gitprofile" target="_blank" rel="noreferrer">GitProfile</a>`,
+  footer: 'Made with GitProfile',
   enablePWA: true,
 };
 

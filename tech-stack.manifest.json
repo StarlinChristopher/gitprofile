@@ -1,0 +1,487 @@
+﻿{
+    "GeneratedAt":  "2026-12-11T13:40:26.6505456Z",
+    "RepoRoot":  "C:\\Users\\Lenovo\\Source\\repos\\gitprofile",
+    "ToolCount":  60,
+    "Tools":  [
+                  {
+                      "Name":  ".NET Runtime/SDK",
+                      "Category":  ".NET",
+                      "EvidenceFile":  "dotnet.exe",
+                      "Version":  "",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:25.7738712Z"
+                  },
+                  {
+                      "Name":  "MSBuild",
+                      "Category":  ".NET",
+                      "EvidenceFile":  "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/MSBuild/Current/Bin/msbuild.exe",
+                      "Version":  "",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:25.8135086Z"
+                  },
+                  {
+                      "Name":  "Docker",
+                      "Category":  "Containers",
+                      "EvidenceFile":  "docker.exe",
+                      "Version":  "",
+                      "Lightweight":  false,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.0629025Z"
+                  },
+                  {
+                      "Name":  "@arifszn/blog-js",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^2.0.6",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5645836Z"
+                  },
+                  {
+                      "Name":  "@netlify/functions",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^6.1.2",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5670869Z"
+                  },
+                  {
+                      "Name":  "@types/node",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^26.6.11",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5706609Z"
+                  },
+                  {
+                      "Name":  "camera-controls",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^3.1.2",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5540663Z"
+                  },
+                  {
+                      "Name":  "commitizen",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^6.0.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5756705Z"
+                  },
+                  {
+                      "Name":  "concurrently",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^10.1.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5762768Z"
+                  },
+                  {
+                      "Name":  "cz-conventional-changelog",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^6.1.2",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5772864Z"
+                  },
+                  {
+                      "Name":  "date-fns",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^4.4.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5793191Z"
+                  },
+                  {
+                      "Name":  "globals",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^17.11.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5852856Z"
+                  },
+                  {
+                      "Name":  "Node.js",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "node.exe",
+                      "Version":  "",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.0349264Z"
+                  },
+                  {
+                      "Name":  "npm",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "npm.cmd",
+                      "Version":  "",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.0493271Z"
+                  },
+                  {
+                      "Name":  "postcss",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^8.5.26",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5862930Z"
+                  },
+                  {
+                      "Name":  "quicklink",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^3.0.2",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5560661Z"
+                  },
+                  {
+                      "Name":  "reddit-image-fetcher",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^2.0.12",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5580968Z"
+                  },
+                  {
+                      "Name":  "typescript",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^6.0.3",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5914501Z"
+                  },
+                  {
+                      "Name":  "vail",
+                      "Category":  "JavaScript",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^1.0.3",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5939687Z"
+                  },
+                  {
+                      "Name":  "@types/express",
+                      "Category":  "Server",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^5.0.6",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5696135Z"
+                  },
+                  {
+                      "Name":  "axios",
+                      "Category":  "Server",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^1.22.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5746678Z"
+                  },
+                  {
+                      "Name":  "express",
+                      "Category":  "Server",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^5.3.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5540663Z"
+                  },
+                  {
+                      "Name":  "tsx",
+                      "Category":  "Server",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^4.23.15",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5600938Z"
+                  },
+                  {
+                      "Name":  "@commitlint/cli",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^21.3.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5645836Z"
+                  },
+                  {
+                      "Name":  "@commitlint/config-conventional",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^21.3.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5655801Z"
+                  },
+                  {
+                      "Name":  "@eslint/js",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^10.0.1",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5670869Z"
+                  },
+                  {
+                      "Name":  "@playwright/test",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^1.65.2",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5686061Z"
+                  },
+                  {
+                      "Name":  "eslint",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^10.9.1",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5802863Z"
+                  },
+                  {
+                      "Name":  "eslint-config-prettier",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^10.1.8",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5812848Z"
+                  },
+                  {
+                      "Name":  "eslint-plugin-prettier",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^5.5.6",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5812848Z"
+                  },
+                  {
+                      "Name":  "husky",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^9.1.7",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5862930Z"
+                  },
+                  {
+                      "Name":  "prettier",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^3.9.6",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5879239Z"
+                  },
+                  {
+                      "Name":  "typescript-eslint",
+                      "Category":  "Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^8.68.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5924611Z"
+                  },
+                  {
+                      "Name":  "@react-three/fiber",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^9.8.2",
+                      "Lightweight":  false,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5515093Z"
+                  },
+                  {
+                      "Name":  "@shadergradient/react",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^2.4.20",
+                      "Lightweight":  false,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5530585Z"
+                  },
+                  {
+                      "Name":  "@tailwindcss/postcss",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^4.3.3",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5686061Z"
+                  },
+                  {
+                      "Name":  "@types/react",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^19.2.18",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5717028Z"
+                  },
+                  {
+                      "Name":  "@types/react-dom",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^19.2.5",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5717028Z"
+                  },
+                  {
+                      "Name":  "@types/three",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^0.187.0",
+                      "Lightweight":  false,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5726680Z"
+                  },
+                  {
+                      "Name":  "@vitejs/plugin-react",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^6.1.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5736679Z"
+                  },
+                  {
+                      "Name":  "daisyui",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^5.7.22",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5783270Z"
+                  },
+                  {
+                      "Name":  "liquid-glass-js",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^0.1.0",
+                      "Lightweight":  false,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5550650Z"
+                  },
+                  {
+                      "Name":  "react",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^19.2.8",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5560661Z"
+                  },
+                  {
+                      "Name":  "react-dom",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^19.2.8",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5570696Z"
+                  },
+                  {
+                      "Name":  "react-hotjar",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^6.3.1",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5889391Z"
+                  },
+                  {
+                      "Name":  "react-icons",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^5.7.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5899391Z"
+                  },
+                  {
+                      "Name":  "react-router-dom",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^7.18.7",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5580968Z"
+                  },
+                  {
+                      "Name":  "tailwindcss",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^4.3.3",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5914501Z"
+                  },
+                  {
+                      "Name":  "three",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^0.187.0",
+                      "Lightweight":  false,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5590672Z"
+                  },
+                  {
+                      "Name":  "three-stdlib",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^2.36.1",
+                      "Lightweight":  false,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5590672Z"
+                  },
+                  {
+                      "Name":  "vite",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^8.2.2",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5939687Z"
+                  },
+                  {
+                      "Name":  "vite-plugin-glsl",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^1.6.4",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5949774Z"
+                  },
+                  {
+                      "Name":  "vite-plugin-pwa",
+                      "Category":  "Web",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^2.0.0",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5959773Z"
+                  },
+                  {
+                      "Name":  "eslint-plugin-react-hooks",
+                      "Category":  "Web Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^7.1.1",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5832891Z"
+                  },
+                  {
+                      "Name":  "eslint-plugin-react-refresh",
+                      "Category":  "Web Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^0.5.5",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5842851Z"
+                  },
+                  {
+                      "Name":  "vitest",
+                      "Category":  "Web Tooling",
+                      "EvidenceFile":  "package.json",
+                      "Version":  "^5.1.2",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.5969774Z"
+                  },
+                  {
+                      "Name":  "Git",
+                      "Category":  "Windows",
+                      "EvidenceFile":  "git.exe",
+                      "Version":  "",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.0237783Z"
+                  },
+                  {
+                      "Name":  "Windows PowerShell 5.1",
+                      "Category":  "Windows",
+                      "EvidenceFile":  "powershell.exe",
+                      "Version":  "10.0.26100.10021",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.2776238Z"
+                  },
+                  {
+                      "Name":  "winget",
+                      "Category":  "Windows",
+                      "EvidenceFile":  "winget.exe",
+                      "Version":  "",
+                      "Lightweight":  true,
+                      "DetectedAtUtc":  "2026-12-11T13:40:26.0760125Z"
+                  },
+                  {
+                      "Name":  "Visual Studio 2022 BuildTools",
+                      "Category":  "Windows /.NET",
+                      "EvidenceFile":  "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools",
+                      "Version":  "",
+                      "Lightweight":  false,
+                      "DetectedAtUtc":  "2026-12-11T13:40:25.7884389Z"
+                  }
+              ]
+}

@@ -10,6 +10,10 @@ coverage/
 test-results/
 playwright-report/
 playwright/.cache/
+backend/cdk/cdk.out/
+
+# OpenClaw local gateway state and secrets
+.openclaw/
 
 # Local environment files and secrets
 .env
@@ -19,6 +23,7 @@ playwright/.cache/
 *.key
 *.p12
 *.pfx
+.local-cert/
 id_rsa*
 id_ed25519*
 .ssh/
@@ -38,6 +43,8 @@ pnpm-debug.log*
 # Editors and OS
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/mcp.json
 .idea/
 .DS_Store
 Thumbs.db
@@ -47,3 +54,14 @@ Thumbs.db
 *.sln
 *.sw?
 .playwright-cli/
+
+# Local Netlify folder
+.netlify
+
+# Generated links to canonical agent skills
+.claude/skills/
+.continue/skills/
+.junie/skills/
+
+# Keep local VS Code MCP client configuration out of version control
+.vscode/mcp.json
