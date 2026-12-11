@@ -1,0 +1,133 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: kepler
+  namespace: kepler
+  labels:
+    app.kubernetes.io/name: kepler
+    app.kubernetes.io/component: daemonset
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kepler
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kepler
+    spec:
+      serviceAccountName: kepler
+      hostPID: true
+      containers:
+        - name: kepler
+          image: quay.io/sustainable_computing_io/kepler:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9420
+              name: metrics
+          volumeMounts:
+            - name: root
+              mountPath: /rootfs
+              readOnly: true
+            - name: cgroup
+              mountPath: /sys/fs/cgroup
+              readOnly: true
+            - name: kepler-config
+              mountPath: /config
+              readOnly: true
+            - name: localtime
+              mountPath: /etc/localtime
+              readOnly: true
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POWERMETRIC_EXPORTER_LISTEN_ADDR
+              value: "0.0.0.0:9420"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /healthy
+              port: 9420
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 9420
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: root
+          hostPath:
+            path: /
+        - name: cgroup
+          hostPath:
+            path: /sys/fs/cgroup
+        - name: kepler-config
+          configMap:
+            name: kepler-config
+        - name: localtime
+          hostPath:
+            path: /etc/localtime
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: kepler
+  namespace: kepler
+  labels:
+    app.kubernetes.io/name: kepler
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9420
+      targetPort: 9420
+      name: metrics
+  selector:
+    app.kubernetes.io/name: kepler
+
+---
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kepler
+  namespace: kepler
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kepler
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "pods", "namespaces"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["batch"]
+    resources: ["jobs", "cronjobs"]
+    verbs: ["get", "list", "watch"]
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kepler
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kepler
+subjects:
+  - kind: ServiceAccount
+    name: kepler
+    namespace: kepler

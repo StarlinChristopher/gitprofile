@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars and fill in your values
+aws_region = "us-east-1"
+
+# Optional: custom domain + certificate
+# domain_name = "gitprofile.example.com"
+# certificate_arn = "arn:aws:acm:us-east-1:ACCOUNT:certificate/..."
+
+# Required: GitHub PAT and OpenClaw token
+github_token = "ghp_your_token_here"
+openclaw_gateway_token = "your_openclaw_token_here"
