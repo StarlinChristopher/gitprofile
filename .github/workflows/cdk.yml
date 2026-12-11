@@ -1,0 +1,128 @@
+name: AWS CDK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/cdk/aws/**'
+      - '.github/workflows/cdk.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/cdk/aws/**'
+      - '.github/workflows/cdk.yml'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'CDK action to run'
+        type: choice
+        required: true
+        default: 'synth'
+        options:
+          - synth
+          - deploy
+          - destroy
+
+permissions:
+  contents: read
+  id-token: write   # Required for OIDC auth to AWS
+  pull-requests: write
+
+concurrency:
+  group: cdk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cdk:
+    name: AWS CDK ${{ github.event.inputs.action || 'synth' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: production
+      url: ${{ steps.deploy-outputs.outputs.load_balancer_dns }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assign: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install CDK CLI
+        run: npm install -g aws-cdk@latest
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+        working-directory: backend/cdk/aws
+
+      - name: CDK synth
+        id: synth
+        if: github.event_name == 'pull_request' || github.event.inputs.action == 'synth'
+        run: cdk synth --no-staging
+        working-directory: backend/cdk/aws
+        env:
+          CDK_DEFAULT_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: CDK diff (PR comment)
+        if: github.event_name == 'pull_request'
+        run: cdk diff --no-staging
+        working-directory: backend/cdk/aws
+        env:
+          CDK_DEFAULT_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: CDK deploy
+        id: deploy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (github.event.inputs.action == 'deploy' || github.event.inputs.action == '')
+        run: |
+          cdk deploy --require-approval never --no-staging
+          echo "LOAD_BALANCER_DNS=$(cdk output GitProfileStack/LoadBalancerDns)" >> $GITHUB_OUTPUT
+          echo "ECR_URI=$(cdk output GitProfileStack/EcrRepositoryUri)" >> $GITHUB_OUTPUT
+          echo "CLUSTER=$(cdk output GitProfileStack/ClusterName)" >> $GITHUB_OUTPUT
+          echo "DB_ENDPOINT=$(cdk output GitProfileStack/DatabaseEndpoint)" >> $GITHUB_OUTPUT
+        working-directory: backend/cdk/aws
+        env:
+          CDK_DEFAULT_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENCLAW_GATEWAY_TOKEN: ${{ secrets.OPENCLAW_GATEWAY_TOKEN }}
+
+      - name: Save deploy outputs
+        id: deploy-outputs
+        if: steps.deploy.outcome == 'success'
+        run: |
+          echo "load_balancer_dns=${{ steps.deploy.outputs.LOAD_BALANCER_DNS }}" >> $GITHUB_OUTPUT
+          echo "ecr_uri=${{ steps.deploy.outputs.ECR_URI }}" >> $GITHUB_OUTPUT
+          echo "cluster_name=${{ steps.deploy.outputs.CLUSTER }}" >> $GITHUB_OUTPUT
+          echo "db_endpoint=${{ steps.deploy.outputs.DB_ENDPOINT }}" >> $GITHUB_OUTPUT
+
+      - name: CDK destroy
+        if: github.event.inputs.action == 'destroy'
+        run: cdk destroy --force
+        working-directory: backend/cdk/aws
+        env:
+          CDK_DEFAULT_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: Upload CDK assembly artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cdk-assembly
+          path: backend/cdk/aws/cdk.out
+          retention-days: 7

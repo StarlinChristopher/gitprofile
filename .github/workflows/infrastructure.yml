@@ -1,0 +1,210 @@
+name: Infrastructure Deployment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'terraform/**'
+      - 'backend/cdk/aws/**'
+      - 'Dockerfile'
+      - '.github/workflows/infrastructure.yml'
+      - '.github/workflows/terraform.yml'
+      - '.github/workflows/cdk.yml'
+      - '.github/workflows/docker-ecr.yml'
+  workflow_dispatch:
+    inputs:
+      deploy_target:
+        description: 'Infrastructure to deploy'
+        type: choice
+        required: true
+        default: 'terraform'
+        options:
+          - terraform
+          - cdk
+          - both
+
+permissions:
+  contents: read
+  id-token: write   # Required for OIDC auth to AWS
+  pull-requests: write
+
+concurrency:
+  group: infrastructure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Stage 1: Build and push Docker image to ECR
+  # ---------------------------------------------------------------------------
+  docker-build:
+    name: Build & Push Docker Image
+    needs: []
+    uses: ./.github/workflows/docker-ecr.yml
+    secrets: inherit
+
+  # ---------------------------------------------------------------------------
+  # Stage 2: Terraform plan (PR) or apply (main)
+  # ---------------------------------------------------------------------------
+  terraform:
+    name: Terraform Deploy
+    needs: [docker-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: production
+      url: ${{ steps.deploy-outputs.outputs.alb_dns_name }}
+    if: github.event_name != 'pull_request' || github.event.inputs.deploy_target == 'terraform' || github.event.inputs.deploy_target == 'both'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assign: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+
+      - name: Terraform init
+        run: terraform init
+        working-directory: terraform
+
+      - name: Terraform validate
+        run: terraform validate -no-color
+        working-directory: terraform
+
+      - name: Terraform plan
+        id: plan
+        run: |
+          terraform plan -no-color -input=false -out=tfplan
+          echo "HAS_CHANGES=$(terraform show -no-color tfplan | grep -c 'No changes' || true)" >> $GITHUB_OUTPUT
+        working-directory: terraform
+        env:
+          TF_VAR_github_token: ${{ secrets.GITHUB_TOKEN }}
+          TF_VAR_openclaw_gateway_token: ${{ secrets.OPENCLAW_GATEWAY_TOKEN }}
+
+      - name: Terraform apply
+        id: apply
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          terraform apply -auto-approve -input=false tfplan
+          echo "ALB_DNS=$(terraform output -raw alb_dns_name)" >> $GITHUB_OUTPUT
+          echo "ECR_URL=$(terraform output -raw ecr_repository_url)" >> $GITHUB_OUTPUT
+        working-directory: terraform
+        env:
+          TF_VAR_github_token: ${{ secrets.GITHUB_TOKEN }}
+          TF_VAR_openclaw_gateway_token: ${{ secrets.OPENCLAW_GATEWAY_TOKEN }}
+
+      - name: Save deploy outputs
+        id: deploy-outputs
+        if: steps.apply.outcome == 'success'
+        run: |
+          echo "alb_dns_name=${{ steps.apply.outputs.ALB_DNS }}" >> $GITHUB_OUTPUT
+          echo "ecr_url=${{ steps.apply.outputs.ECR_URL }}" >> $GITHUB_OUTPUT
+
+  # ---------------------------------------------------------------------------
+  # Stage 3: AWS CDK synth (PR) or deploy (main)
+  # ---------------------------------------------------------------------------
+  cdk:
+    name: AWS CDK Deploy
+    needs: [docker-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: production
+      url: ${{ steps.deploy-outputs.outputs.load_balancer_dns }}
+    if: github.event_name != 'pull_request' || github.event.inputs.deploy_target == 'cdk' || github.event.inputs.deploy_target == 'both'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assign: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install CDK CLI
+        run: npm install -g aws-cdk@latest
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+        working-directory: backend/cdk/aws
+
+      - name: CDK synth
+        run: cdk synth --no-staging
+        working-directory: backend/cdk/aws
+        env:
+          CDK_DEFAULT_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: CDK deploy
+        id: deploy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          cdk deploy --require-approval never --no-staging
+          echo "LOAD_BALANCER_DNS=$(cdk output GitProfileStack/LoadBalancerDns)" >> $GITHUB_OUTPUT
+          echo "ECR_URI=$(cdk output GitProfileStack/EcrRepositoryUri)" >> $GITHUB_OUTPUT
+        working-directory: backend/cdk/aws
+        env:
+          CDK_DEFAULT_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+          CDK_DEFAULT_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENCLAW_GATEWAY_TOKEN: ${{ secrets.OPENCLAW_GATEWAY_TOKEN }}
+
+      - name: Save deploy outputs
+        id: deploy-outputs
+        if: steps.deploy.outcome == 'success'
+        run: |
+          echo "load_balancer_dns=${{ steps.deploy.outputs.LOAD_BALANCER_DNS }}" >> $GITHUB_OUTPUT
+          echo "ecr_uri=${{ steps.deploy.outputs.ECR_URI }}" >> $GITHUB_OUTPUT
+
+  # ---------------------------------------------------------------------------
+  # Stage 4: Notify deployment status
+  # ---------------------------------------------------------------------------
+  notify:
+    name: Notify Deployment Status
+    needs: [terraform, cdk]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Post deployment summary
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/github-script@v10
+        with:
+          script: |
+            const tfStatus = '${{ needs.terraform.result }}';
+            const cdkStatus = '${{ needs.cdk.result }}';
+            const summary = `
+            ## Infrastructure Deployment Complete
+            
+            | Component | Status |
+            |-----------|--------|
+            | Terraform | ${tfStatus} |
+            | AWS CDK | ${cdkStatus} |
+            
+            Commit: [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})
+            Run: [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            `;
+            github.rest.issues.createComment({
+              issue_number: ${{ github.event.pull_request.number || 0 }},
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: summary
+            });
