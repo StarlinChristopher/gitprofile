@@ -8,10 +8,8 @@
     <AssemblyName>gitprofile-local-agent</AssemblyName>
     <RootNamespace>GitProfile.LocalAgent</RootNamespace>
 
-    <!-- Lightweight, single-file, framework-dependent (no runtime bundled). -->
-    <PublishSingleFile>true</PublishSingleFile>
-    <SelfContained>false</SelfContained>
-    <TrimMode>partial</TrimMode>
+    <!-- Framework-dependent (no runtime bundled). No NuGet dependencies — we
+         shell out to `git` and use only BCL APIs. -->
     <InvariantGlobalization>true</InvariantGlobalization>
     <DebugType>none</DebugType>
 
