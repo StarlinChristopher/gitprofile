@@ -1,0 +1,62 @@
+name: Desktop Commander
+version: 0.3.5
+schema: v1
+mcpServers:
+  - name: desktop-commander
+    command: npx
+    args:
+      - '-y'
+      - '@wonderwhy-er/desktop-commander@0.3.5'
+  - name: GitProfile Local Agent
+    type: streamable-http
+    url: https://127.0.0.1:8765/mcp
+  - name: Playwright MCP
+    type: stdio
+    command: npx
+    args: ["@playwright/mcp@latest"]
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: "0"
+  - name: AgentShield MCP
+    type: stdio
+    command: npx
+    args: ["-y", "agentshield-mcp@latest"]
+    env:
+      AGENTSHIELD_SCAN_PATH: "."
+      AGENTSHIELD_MODE: "static+adversarial"
+  - name: ECC Memory Vault MCP
+    type: stdio
+    command: npx
+    args: ["-y", "ecc-memory-mcp@latest"]
+    env:
+      ECC_MEMORY_DIR: ".ecc/memory"
+  - name: GitHub Official MCP
+    type: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-github"]
+    env:
+      GITHUB_PERSONAL_ACCESS_TOKEN: "${env:GITHUB_TOKEN}"
+  - name: Context7 MCP
+    type: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-context7"]
+  - name: Filesystem MCP
+    type: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\Lenovo\\Source\\repos\\gitprofile"]
+  - name: Sequential Thinking MCP
+    type: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+  - name: Memory MCP
+    type: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-memory"]
+  - name: Postgres MCP
+    type: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-postgres"]
+    env:
+      POSTGRES_HOST: "${env:POSTGRES_HOST:-127.0.0.1}"
+      POSTGRES_USER: "${env:POSTGRES_USER:-gitprofile}"
+      POSTGRES_PASSWORD: "${env:POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${env:POSTGRES_DB:-gitprofile}"

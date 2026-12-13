@@ -29,6 +29,9 @@ import { lazy, Suspense } from 'react';
 const BlogCard = lazy(() => import('./blog-card'));
 import Footer from './footer';
 import PublicationCard from './publication-card';
+import RedditGallery from './reddit-gallery';
+import AssistantChat from './assistant-chat';
+import LocalMediaGallery from './local-media-gallery';
 
 /**
  * Formats the GitHub rate limit reset time for display.
@@ -41,7 +44,7 @@ import PublicationCard from './publication-card';
  * @return {string | null} humanized reset time, or null when unavailable
  */
 const githubApiUrl = (path: string): string => {
-  if (import.meta.env.DEV) {
+  if (import.meta.env.DEV || __GITHUB_API_PROXY__) {
     return `/api/github${path}`;
   }
   return `https://api.github.com${path}`;
@@ -217,7 +220,7 @@ const GitProfileContent = ({
   }, [theme]);
 
   return (
-    <div className="fade-in h-screen">
+    <div className="fade-in min-h-dvh">
       {error ? (
         <ErrorPage
           status={error.status}
@@ -303,8 +306,41 @@ const GitProfileContent = ({
                       googleAnalyticId={sanitizedConfig.googleAnalytics.id}
                     />
                   )}
+                  <LocalMediaGallery />
+                  {sanitizedConfig.redditGallery.enabled && (
+                    <RedditGallery
+                      subreddit={sanitizedConfig.redditGallery.subreddit}
+                      limit={sanitizedConfig.redditGallery.limit}
+                    />
+                  )}
+                  {sanitizedConfig.assistant.enabled && (
+                    <AssistantChat
+                      title={sanitizedConfig.assistant.title}
+                      model={sanitizedConfig.assistant.model}
+                    />
+                  )}
                   {sanitizedConfig.blog.display && (
-                    <Suspense fallback={null}>
+                    <Suspense
+                      fallback={
+                        <div
+                          role="status"
+                          aria-label="Loading articles"
+                          aria-busy="true"
+                          className="card bg-base-200 shadow-xl border border-base-300"
+                        >
+                          <div className="card-body p-8 space-y-6">
+                            <div className="flex items-center gap-3">
+                              <div className="skeleton size-12 shrink-0 rounded-xl" />
+                              <div className="space-y-2">
+                                <div className="skeleton h-5 w-32" />
+                                <div className="skeleton h-3 w-24" />
+                              </div>
+                            </div>
+                            <div className="skeleton h-28 w-full" />
+                          </div>
+                        </div>
+                      }
+                    >
                       <BlogCard
                         loading={loading}
                         googleAnalyticsId={sanitizedConfig.googleAnalytics.id}

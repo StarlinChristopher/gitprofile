@@ -2,3 +2,59 @@
 enabled = true
 max_concurrent_threads_per_session = 4
 interrupt_message = true
+
+[mcp_servers.desktop-commander]
+command = "npx"
+args = ["-y", "@wonderwhy-er/desktop-commander@0.3.5"]
+
+[mcp_servers.gitprofile-local]
+url = "https://127.0.0.1:8765/mcp"
+type = "http"
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest"]
+
+[mcp_servers.agentshield]
+command = "npx"
+args = ["-y", "agentshield-mcp@latest"]
+[mcp_servers.agentshield.env]
+AGENTSHIELD_SCAN_PATH = "."
+AGENTSHIELD_MODE = "static+adversarial"
+
+[mcp_servers.ecc-memory-vault]
+command = "npx"
+args = ["-y", "ecc-memory-mcp@latest"]
+[mcp_servers.ecc-memory-vault.env]
+ECC_MEMORY_DIR = ".ecc/memory"
+
+[mcp_servers.github-official]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-github"]
+[mcp_servers.github-official.env]
+GITHUB_PERSONAL_ACCESS_TOKEN = "${env:GITHUB_TOKEN}"
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-context7"]
+
+[mcp_servers.filesystem]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\Lenovo\\Source\\repos\\gitprofile"]
+
+[mcp_servers.sequential-thinking]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+
+[mcp_servers.memory]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-memory"]
+
+[mcp_servers.postgres]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-postgres"]
+[mcp_servers.postgres.env]
+POSTGRES_HOST = "${env:POSTGRES_HOST:-127.0.0.1}"
+POSTGRES_USER = "${env:POSTGRES_USER:-gitprofile}"
+POSTGRES_PASSWORD = "${env:POSTGRES_PASSWORD}"
+POSTGRES_DB = "${env:POSTGRES_DB:-gitprofile}"

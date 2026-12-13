@@ -1,17 +1,38 @@
 # Dependencies and generated artifacts
 node_modules/
+.venv/
+venv/
 dist/
 dist-ssr/
 coverage/
 test-results/
 playwright-report/
 playwright/.cache/
+backend/cdk/cdk.out/
+backend/.venv/
+**/__pycache__/
+**/.pytest_cache/
 
-# Version control and local tooling
+# Version control, agent instructions, and local tooling
 .git/
 .github/
+.agents/
+.clinerules/
+.codex/
+.continue/
+.cursor/
+.junie/
+.opencode/
+.roo/
+.windsurf/
 .vscode/
 .idea/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+
+# OpenClaw gateway state and secrets
+.openclaw/
 
 # Local environment and secrets
 .env

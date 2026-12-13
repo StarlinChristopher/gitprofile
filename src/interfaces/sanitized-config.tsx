@@ -116,6 +116,18 @@ export interface SanitizedBlog {
   limit: number;
 }
 
+export interface SanitizedRedditGallery {
+  enabled: boolean;
+  subreddit: string;
+  limit: number;
+}
+
+export interface SanitizedAssistant {
+  enabled: boolean;
+  title: string;
+  model: string;
+}
+
 export interface SanitizedThemeConfig {
   defaultTheme: string;
   disableSwitch: boolean;
@@ -138,6 +150,8 @@ export interface SanitizedConfig {
   googleAnalytics: SanitizedGoogleAnalytics;
   hotjar: SanitizedHotjar;
   blog: SanitizedBlog;
+  redditGallery: SanitizedRedditGallery;
+  assistant: SanitizedAssistant;
   themeConfig: SanitizedThemeConfig;
   footer?: string;
   enablePWA: boolean;

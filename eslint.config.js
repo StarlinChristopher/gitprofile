@@ -12,6 +12,7 @@ export default tseslint.config(
       'dist-ssr',
       'dev-dist',
       'node_modules',
+      'backend/.venv/**',
       'test-results',
       'playwright-report',
       'playwright/.cache',
@@ -19,6 +20,9 @@ export default tseslint.config(
       '.agents/skills/slide-wright',
       '.continue/skills/slide-wright',
       '.junie/skills/slide-wright',
+      '.agents/skills/**',
+      '.continue/skills/**',
+      '.junie/skills/**',
     ],
   },
   {

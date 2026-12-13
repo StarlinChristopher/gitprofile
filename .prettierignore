@@ -8,6 +8,9 @@ playwright/.cache/
 .agents/skills/slide-wright/
 .continue/skills/slide-wright/
 .junie/skills/slide-wright/
+.agents/skills/**
+.continue/skills/**
+.junie/skills/**
 *.log
 .env
 .env.*
@@ -15,3 +18,4 @@ playwright/.cache/
 *.key
 *.p12
 *.pfx
+.vscode/

@@ -1,0 +1,55 @@
+{
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "npm.packageManager": "npm",
+  "npm.scriptExplorerAction": "run",
+  "terminal.integrated.profiles.windows": {
+    "PowerShell Core": {
+      "path": "pwsh.exe"
+    }
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell Core",
+  "chat.defaultConfiguration": {
+    "approvals": "allowAll"
+  },
+  "terminal.integrated.env.windows": {
+    "PATH": "${env:NVM_SYMLINK};${env:APPDATA}\\npm;${env:LOCALAPPDATA}\\Programs\\Microsoft VS Code\\bin;${env:LOCALAPPDATA}\\Programs\\Microsoft VS Code\\bin\\copilot-shim;${env:LOCALAPPDATA}\\Programs\\OpenAI\\Codex\\bin;${env:USERPROFILE}\\.cargo\\bin;${env:USERPROFILE}\\.local\\bin;${env:LOCALAPPDATA}\\Programs\\DockerDesktop\\resources\\bin;${env:PATH}"
+  },
+  "github.copilot.chat.codeGeneration.instructions": [
+    {
+      "text": "Follow the GitProfile repository AGENTS.md and project skills. Preserve existing user changes."
+    }
+  ],
+  "github.copilot.chat.reviewSelection.enabled": true,
+  "npm.autoDetect": "on",
+  "task.allowAutomaticTasks": "on",
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/test-results": true,
+    "**/playwright-report": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/test-results": true,
+    "**/playwright-report": true
+  },
+  "files.eol": "\n",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "vitest.commandLine": "npm run test:unit --",
+  "playwright.reuseBrowser": false,
+  "playwright.showTrace": "retain-on-failure",
+  "typescript.preferences.importModuleSpecifier": "relative",
+"python-envs.defaultEnvManager": "ms-python.python:system",
+"python.terminal.useEnvFile": true
+}

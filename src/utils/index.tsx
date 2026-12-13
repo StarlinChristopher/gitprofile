@@ -113,6 +113,16 @@ export const getSanitizedConfig = (
         limit: config?.blog?.limit || 5,
         display: !!config?.blog?.username && !!config?.blog?.source,
       },
+      redditGallery: {
+        enabled: config?.redditGallery?.enabled ?? false,
+        subreddit: config?.redditGallery?.subreddit || 'wallpaper',
+        limit: Math.min(Math.max(config?.redditGallery?.limit || 6, 1), 12),
+      },
+      assistant: {
+        enabled: config?.assistant?.enabled ?? false,
+        title: config?.assistant?.title || 'Ask about my work',
+        model: config?.assistant?.model || 'Qwen/Qwen2.5-1.5B-Instruct',
+      },
       themeConfig: {
         defaultTheme: config?.themeConfig?.defaultTheme || DEFAULT_THEMES[0],
         disableSwitch: config?.themeConfig?.disableSwitch || false,

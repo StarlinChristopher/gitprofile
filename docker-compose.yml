@@ -7,10 +7,26 @@ services:
       target: api-runtime
     container_name: gitprofile-app-1
     restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
     environment:
       NODE_ENV: production
       API_HOST: 0.0.0.0
       API_PORT: '4174'
+      REDDIT_SUBREDDIT: ${REDDIT_SUBREDDIT:-wallpaper}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      VLLM_API_URL: ${VLLM_API_URL:-http://vllm:8000/v1/chat/completions}
+      VLLM_MODEL: ${VLLM_MODEL:-Qwen/Qwen2.5-1.5B-Instruct}
+      VLLM_API_KEY: ${VLLM_API_KEY:-}
     expose:
       - '4174'
     healthcheck:
@@ -19,10 +35,199 @@ services:
         - node
         - -e
         - "fetch('http://127.0.0.1:4174/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-      interval: 30s
-      timeout: 5s
-      start_period: 10s
+      interval: 5s
+      timeout: 2s
+      start_period: 5s
       retries: 3
+    networks:
+      - internal
+
+  gateway:
+    image: ${GATEWAY_IMAGE:-gitprofile-gateway:local}
+    build:
+      context: .
+      dockerfile: backend/gateway/Dockerfile
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    pids_limit: 96
+    mem_limit: 256m
+    cpus: 1.0
+    environment:
+      EXPRESS_API_URL: http://app:4174
+      REDDIT_SUBREDDIT: ${REDDIT_SUBREDDIT:-wallpaper}
+    expose:
+      - '8000'
+    ports:
+      - '127.0.0.1:8000:8000'
+    depends_on:
+      app:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 2s
+      start_period: 5s
+      retries: 3
+    networks:
+      - internal
+
+  openclaw:
+    image: ${OPENCLAW_IMAGE:-openclaw-gateway:local}
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+      target: ${OPENCLAW_BUILD_TARGET:-gateway}
+      args:
+        OPENCLAW_IMAGE: ${OPENCLAW_BASE_IMAGE:-ghcr.io/openclaw/openclaw:latest@sha256:130ce30aa55de9bd93d766fdfe6a11fc551515c5fd138a1cf2812f668e374cb0}
+        DOCKER_CLI_IMAGE: ${DOCKER_CLI_IMAGE:-docker:cli@sha256:960ff7847fdf81be967b26b92fb38d89a2c887452d9c4e235e82b39737183967}
+    profiles:
+      - openclaw
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    pids_limit: 256
+    cpus: 2.0
+    mem_limit: 2g
+    environment:
+      HOME: /home/node
+      OPENCLAW_HOME: /home/node
+      OPENCLAW_STATE_DIR: /home/node/.openclaw
+      OPENCLAW_CONFIG_DIR: /home/node/.openclaw
+      OPENCLAW_CONFIG_PATH: /home/node/.openclaw/openclaw.json
+      OPENCLAW_CONFIG_READONLY: '1'
+      OPENCLAW_WORKSPACE_DIR: /home/node/.openclaw/workspace
+      OPENCLAW_GATEWAY_PORT: '18789'
+      OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN:?Set OPENCLAW_GATEWAY_TOKEN in .env before starting OpenClaw}
+      TZ: ${OPENCLAW_TZ:-UTC}
+    volumes:
+      - ${OPENCLAW_CONFIG_DIR:-./.openclaw/state}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR:-./.openclaw/workspace}:/home/node/.openclaw/workspace
+      - ${OPENCLAW_AUTH_PROFILE_SECRET_DIR:-./.openclaw/auth-secrets}:/home/node/.config/openclaw
+      - ${GITPROFILE_PROJECT_DIR:-.}:/projects/gitprofile:ro
+      - ./app/openclaw.json:/home/node/.openclaw/openclaw.json:ro
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - 127.0.0.1:${OPENCLAW_GATEWAY_PORT:-18789}:18789
+    command:
+      - node
+      - dist/index.js
+      - gateway
+      - --bind
+      - lan
+      - --port
+      - '18789'
+    healthcheck:
+      test: ['CMD', 'node', 'dist/docker-healthcheck.js']
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    networks:
+      - openclaw-net
+
+  openclaw-sandbox-image:
+    image: openclaw-sandbox:trixie-slim
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+      target: sandbox-runtime
+    profiles:
+      - openclaw-build
+
+  openclaw-cli:
+    image: ${OPENCLAW_IMAGE:-openclaw-gateway:local}
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+      target: ${OPENCLAW_BUILD_TARGET:-gateway}
+      args:
+        OPENCLAW_IMAGE: ${OPENCLAW_BASE_IMAGE:-ghcr.io/openclaw/openclaw:latest@sha256:130ce30aa55de9bd93d766fdfe6a11fc551515c5fd138a1cf2812f668e374cb0}
+        DOCKER_CLI_IMAGE: ${DOCKER_CLI_IMAGE:-docker:cli@sha256:960ff7847fdf81be967b26b92fb38d89a2c887452d9c4e235e82b39737183967}
+    profiles:
+      - openclaw
+    network_mode: service:openclaw
+    pid: service:openclaw
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    environment:
+      HOME: /home/node
+      OPENCLAW_HOME: /home/node
+      OPENCLAW_STATE_DIR: /home/node/.openclaw
+      OPENCLAW_CONFIG_DIR: /home/node/.openclaw
+      OPENCLAW_CONFIG_PATH: /home/node/.openclaw/openclaw.json
+      OPENCLAW_WORKSPACE_DIR: /home/node/.openclaw/workspace
+      OPENCLAW_GATEWAY_PORT: '18789'
+      OPENCLAW_GATEWAY_TOKEN: ${OPENCLAW_GATEWAY_TOKEN:?Set OPENCLAW_GATEWAY_TOKEN in .env before starting OpenClaw}
+      TZ: ${OPENCLAW_TZ:-UTC}
+    volumes:
+      - ${OPENCLAW_CONFIG_DIR:-./.openclaw/state}:/home/node/.openclaw
+      - ${OPENCLAW_WORKSPACE_DIR:-./.openclaw/workspace}:/home/node/.openclaw/workspace
+      - ${OPENCLAW_AUTH_PROFILE_SECRET_DIR:-./.openclaw/auth-secrets}:/home/node/.config/openclaw
+      - ${GITPROFILE_PROJECT_DIR:-.}:/projects/gitprofile:ro
+      - ./app/openclaw.json:/home/node/.openclaw/openclaw.json:ro
+    entrypoint: ['node', 'dist/index.js']
+    depends_on:
+      openclaw:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    profiles:
+      - database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gitprofile}
+      POSTGRES_USER: ${POSTGRES_USER:-gitprofile}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only-change-me}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    expose:
+      - '5432'
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - internal
+
+  vllm:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:latest@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56}
+    profiles:
+      - ai
+    restart: unless-stopped
+    ipc: host
+    gpus: all
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+      VLLM_MODEL: ${VLLM_MODEL:-Qwen/Qwen2.5-1.5B-Instruct}
+    command:
+      - --model
+      - ${VLLM_MODEL:-Qwen/Qwen2.5-1.5B-Instruct}
+      - --host
+      - 0.0.0.0
+    volumes:
+      - model-cache:/root/.cache/huggingface
+    expose:
+      - '8000'
     networks:
       - internal
 
@@ -36,25 +241,91 @@ services:
         VITE_BASE: ${VITE_BASE:-/}
     container_name: gitprofile-nginx-1
     restart: unless-stopped
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /var/cache/nginx:rw,noexec,nosuid,size=32m
+      - /var/run:rw,noexec,nosuid,size=8m
+      - /tmp:rw,noexec,nosuid,size=16m
+    pids_limit: 128
+    mem_limit: 256m
+    cpus: 1.0
     depends_on:
-      app:
+      gateway:
         condition: service_healthy
+        restart: true
     ports:
-      - '8080:80'
-    volumes:
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - '127.0.0.1:8080:8080'
     healthcheck:
       test:
         - CMD-SHELL
-        - wget -q --spider http://127.0.0.1/healthz || exit 1
-      interval: 30s
-      timeout: 5s
+        - wget -q --spider http://127.0.0.1:8080/healthz || exit 1
+      interval: 5s
+      timeout: 2s
       start_period: 5s
       retries: 3
     networks:
       - internal
 
+  localstack:
+    image: ${LOCALSTACK_IMAGE:-localstack/localstack:3.4}
+    container_name: gitprofile-localstack
+    profiles:
+      - localstack
+    ports:
+      - "127.0.0.1:${LOCALSTACK_PORT:-4566}:4566"
+    environment:
+      SERVICES: ${LOCALSTACK_SERVICES:-s3,sqs,dynamodb,lambda,secretsmanager,ssm}
+      DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${LOCALSTACK_AWS_ACCESS_KEY_ID:-test}
+      AWS_SECRET_ACCESS_KEY: ${LOCALSTACK_AWS_SECRET_ACCESS_KEY:-test}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+      LOCALSTACK_HOST: localhost.localstack.cloud
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - localstack-data:/var/lib/localstack
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+    networks:
+      - internal
+
+  trivy:
+    image: ${TRIVY_IMAGE:-aquasec/trivy:latest}
+    container_name: gitprofile-trivy
+    profiles:
+      - security
+    working_dir: /target
+    volumes:
+      - .:/target:ro
+      - trivy-cache:/root/.cache/trivy
+    entrypoint: ["trivy"]
+
+  gitleaks:
+    image: ${GITLEAKS_IMAGE:-ghcr.io/gitleaks/gitleaks:latest}
+    profiles:
+      - security
+    working_dir: /target
+    volumes:
+      - .:/target:ro
+    entrypoint: ["gitleaks"]
+
+volumes:
+  model-cache:
+  postgres-data:
+  localstack-data:
+  trivy-cache:
+
 networks:
   internal:
     name: gitprofile_internal
+    driver: bridge
+  openclaw-net:
+    name: gitprofile_openclaw
     driver: bridge

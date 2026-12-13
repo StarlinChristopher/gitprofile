@@ -84,6 +84,20 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.shader-gradient-fallback {
+  background-color: color-mix(
+    in srgb,
+    var(--color-primary) 14%,
+    var(--color-base-100)
+  );
+}
+
+.shader-gradient-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
 code {
   font-family:
     source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;

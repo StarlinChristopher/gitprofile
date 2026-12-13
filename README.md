@@ -115,7 +115,7 @@ As this is a Vite project, you can also host your website to Netlify, Vercel, He
 
 ### Setting up locally
 
-> Requires Node.js 22, matching the version used in CI and Docker.
+> Requires Node.js 22.12+, matching the version used in CI and Docker.
 
 - Clone the project and change directory.
 
@@ -127,8 +127,10 @@ As this is a Vite project, you can also host your website to Netlify, Vercel, He
 - Install dependencies.
 
   ```shell
-  npm install
+  npm ci
   ```
+
+- (Optional) Create `.env` from `.env.example` and set `GITHUB_TOKEN` to a token that can read public profile and repository data. The local API proxy loads `.env`, briefly caches successful responses, and coalesces duplicate in-flight requests; keep the file private and never put the token in frontend configuration.
 
 - Run dev server.
 

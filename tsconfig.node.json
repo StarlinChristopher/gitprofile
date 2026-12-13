@@ -10,5 +10,10 @@
     "declarationDir": "./node_modules/.cache/tsc/node",
     "tsBuildInfoFile": "./node_modules/.cache/tsc/node.tsbuildinfo"
   },
-  "include": ["gitprofile.config.ts", "vite.config.ts"]
+  "include": [
+    "gitprofile.config.ts",
+    "vite.config.ts",
+    "server/**/*.ts",
+    "netlify/functions/**/*.ts"
+  ]
 }

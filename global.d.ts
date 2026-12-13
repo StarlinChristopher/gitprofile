@@ -284,6 +284,18 @@ interface Blog {
   limit?: number;
 }
 
+interface RedditGallery {
+  enabled?: boolean;
+  subreddit?: string;
+  limit?: number;
+}
+
+interface Assistant {
+  enabled?: boolean;
+  title?: string;
+  model?: string;
+}
+
 interface ThemeConfig {
   /**
    * Default theme
@@ -382,6 +394,12 @@ interface Config {
    */
   blog?: Blog;
 
+  /** Optional Reddit image gallery config */
+  redditGallery?: RedditGallery;
+
+  /** Optional vLLM-backed assistant chat */
+  assistant?: Assistant;
+
   /**
    * Theme config
    */
@@ -399,3 +417,22 @@ interface Config {
 }
 
 declare const CONFIG: Config;
+declare const __GITHUB_API_PROXY__: boolean;
+
+interface Window {
+  CONFIG: Config;
+}
+
+declare module 'quicklink' {
+  export interface ListenOptions {
+    delay?: number;
+    limit?: number;
+    throttle?: number;
+    timeout?: number;
+    ignores?: Array<
+      RegExp | ((href: string, anchor: HTMLAnchorElement) => boolean)
+    >;
+  }
+
+  export function listen(options?: ListenOptions): () => void;
+}

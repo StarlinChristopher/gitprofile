@@ -14,7 +14,7 @@ const Footer = ({
       {loading ? (
         skeleton({ widthCls: 'w-52', heightCls: 'h-6' })
       ) : (
-        <div dangerouslySetInnerHTML={{ __html: content }} />
+        <div>{content}</div>
       )}
     </div>
   );

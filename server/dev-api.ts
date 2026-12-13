@@ -1,11 +1,15 @@
 import express from 'express';
 import path from 'node:path';
+import { postVllmChat } from './vllm-chat';
 import { fileURLToPath } from 'node:url';
+import { getRedditImages } from './reddit-images';
+import { clearGithubCache, fetchGithubCached } from './github-proxy';
+import { createExpressPolicyEnforcementPoint } from './access-enforcement';
+import CONFIG from '../gitprofile.config';
 
 const app = express();
 const port = Number(process.env.API_PORT ?? 4174);
 const host = process.env.API_HOST ?? '127.0.0.1';
-const githubApiBase = 'https://api.github.com';
 const rootDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..',
@@ -13,6 +17,38 @@ const rootDir = path.resolve(
 
 app.get('/healthz', (_request, response) => {
   response.status(200).send('ok');
+});
+
+app.use('/api', createExpressPolicyEnforcementPoint());
+
+app.post(
+  '/api/chat',
+  express.json({ limit: '32kb' }),
+  async (request, response) => {
+    const result = await postVllmChat(request.body);
+    response.status(result.status);
+    result.headers.forEach((value, key) => response.setHeader(key, value));
+    response.send(await result.text());
+  },
+);
+
+app.get('/api/reddit/images', async (request, response) => {
+  const result = await getRedditImages(
+    new Request(`http://localhost${request.originalUrl}`),
+    CONFIG.redditGallery.subreddit,
+  );
+  response.status(result.status);
+  result.headers.forEach((value, key) => response.setHeader(key, value));
+  response.send(await result.text());
+});
+
+app.post('/api/github/cache/clear', (request, response) => {
+  if (process.env.NODE_ENV === 'production') {
+    response.status(404).json({ message: 'Not found.' });
+    return;
+  }
+  clearGithubCache();
+  response.status(200).json({ cleared: true });
 });
 
 app.get('/api/github/users/:username', async (request, response) => {
@@ -27,14 +63,18 @@ app.get('/api/github/users/:username', async (request, response) => {
 
 app.get('/api/github/search/repositories', async (request, response) => {
   const query = request.query.q;
-  if (typeof query !== 'string' || !query.startsWith('user:')) {
-    response
-      .status(400)
-      .json({ message: 'Only user repository searches are allowed.' });
+  if (
+    typeof query !== 'string' ||
+    query.length > 256 ||
+    (!query.startsWith('user:') && !query.startsWith('repo:'))
+  ) {
+    response.status(400).json({
+      message: 'Only bounded user or repository searches are allowed.',
+    });
     return;
   }
 
-  const url = new URL('/search/repositories', githubApiBase);
+  const url = new URL('https://api.github.com/search/repositories');
   url.searchParams.set('q', query);
   for (const key of ['sort', 'per_page', 'type']) {
     const value = request.query[key];
@@ -59,19 +99,18 @@ async function proxyGet(
   response: express.Response,
 ): Promise<void> {
   try {
-    const upstream = await fetch(`${githubApiBase}${requestPath}`, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'GitProfile-local-development',
-      },
-      signal: AbortSignal.timeout(10_000),
+    const result = await fetchGithubCached(requestPath, {
+      token: process.env.GITHUB_TOKEN,
     });
-    response.status(upstream.status);
-    const contentType = upstream.headers.get('content-type');
-    if (contentType) {
-      response.setHeader('content-type', contentType);
+    for (const [name, value] of Object.entries(result.rateLimitHeaders)) {
+      response.setHeader(name, value);
     }
-    response.send(await upstream.text());
+    response
+      .setHeader('Cache-Control', 'private, max-age=60')
+      .status(result.status)
+      .setHeader('content-type', result.contentType)
+      .setHeader('X-GitProfile-Cache', result.cache)
+      .send(result.body);
   } catch {
     response.status(502).json({ message: 'GitHub API request failed.' });
   }

@@ -6,3 +6,7 @@
     - dist-ssr
     - test-results
     - playwright-report
+    - .venv
+    - backend/.venv
+    - __pycache__
+    - .pytest_cache
