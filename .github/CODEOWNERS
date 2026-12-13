@@ -1,0 +1,34 @@
+# Code owners for GitProfile repository
+# Based on GitHub Skills introduction-to-github patterns
+
+# Deployment-critical files - require review from repository administrator
+.github/workflows/deploy.yml @StarlinChristopher
+.github/workflows/deploy-readiness.yml @StarlinChristopher
+.github/workflows/skills.yml @StarlinChristopher
+.netlify.toml @StarlinChristopher
+DEPLOYMENT.md @StarlinChristopher
+
+# Agent tooling - require review from tooling maintainers
+.agents/skills/ @StarlinChristopher
+.mcp.json @StarlinChristopher
+opencode.json @StarlinChristopher
+.github/agents/ @StarlinChristopher
+.codex/ @StarlinChristopher
+.opencode/ @StarlinChristopher
+
+# Core application - require review from repository administrator
+package.json @StarlinChristopher
+package-lock.json @StarlinChristopher
+vite.config.ts @StarlinChristopher
+src/main.tsx @StarlinChristopher
+src/components/gitprofile.tsx @StarlinChristopher
+gitprofile.config.ts @StarlinChristopher
+
+# Documentation - require review from documentation maintainers
+README.md @StarlinChristopher
+AGENTS.md @StarlinChristopher
+INSTALL.md @StarlinChristopher
+CONTRIBUTING.md @StarlinChristopher
+
+# Everything else - default owner
+* @StarlinChristopher

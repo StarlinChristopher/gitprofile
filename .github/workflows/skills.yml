@@ -1,0 +1,21 @@
+name: GitHub Skills
+
+on:
+  issues:
+    types: [opened, edited]
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  introduction-to-github:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Introduction to GitHub
+        uses: skills/introduction-to-github@v1
+        with:
+          github_token: ${{ github.token }}

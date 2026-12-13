@@ -7,15 +7,39 @@ on:
 
 permissions:
   contents: read
+  deployments: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    timeout-minutes: 40
+  validate-secrets:
     runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Check required secrets
+        id: check
+        run: |
+          if [ -z "${{ secrets.NETLIFY_AUTH_TOKEN }}" ]; then
+            echo "ERROR: NETLIFY_AUTH_TOKEN secret is not set"
+            echo "ready=false" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+          if [ -z "${{ secrets.NETLIFY_SITE_ID }}" ]; then
+            echo "ERROR: NETLIFY_SITE_ID secret is not set"
+            echo "ready=false" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+          echo "All required secrets are present."
+          echo "ready=true" >> $GITHUB_OUTPUT
+
+  build:
+    needs: validate-secrets
+    if: needs.validate-secrets.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -58,6 +82,15 @@ jobs:
         env:
           VITE_BASE: /
 
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: netlify-build
+          path: |
+            dist/
+            netlify/functions/
+          retention-days: 7
+
       - name: Upload Playwright artifacts on failure
         if: failure()
         uses: actions/upload-artifact@v4
@@ -75,8 +108,26 @@ jobs:
       - name: Scan repository with Trivy
         run: npm run trivy:scan
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ steps.deploy.outputs.site_url }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: netlify-build
+          path: .
+
       - name: Deploy to Netlify
-        run: npx netlify-cli deploy --prod --dir=dist --functions=netlify/functions --auth="$NETLIFY_AUTH_TOKEN" --site="$NETLIFY_SITE_ID"
+        id: deploy
+        run: |
+          result=$(npx netlify-cli deploy --prod --dir=dist --functions=netlify/functions --auth="$NETLIFY_AUTH_TOKEN" --site="$NETLIFY_SITE_ID" --json 2>&1)
+          echo "$result"
+          site_url=$(echo "$result" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).site_url||'')}catch{console.log('')}})")
+          echo "site_url=$site_url" >> $GITHUB_OUTPUT
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}

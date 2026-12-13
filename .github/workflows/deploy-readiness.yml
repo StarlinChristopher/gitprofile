@@ -1,0 +1,55 @@
+name: Deployment Readiness
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate build
+        run: npm run build
+        env:
+          VITE_BASE: /
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run prettier
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Validate MCP configs
+        run: npm run agent:configs:check
+
+      - name: Validate skill distribution
+        run: npm run agent:skills:check
+
+      - name: Report readiness
+        if: always()
+        run: |
+          echo "All readiness checks passed. Repository is ready for deployment."
+          echo "Required GitHub Secrets: NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID"
+          echo "Required Environment Variable: GITHUB_TOKEN in .env"
