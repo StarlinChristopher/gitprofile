@@ -63,7 +63,7 @@
     "reddit-image-fetcher": "^2.0.12",
     "three": "^0.187.0",
     "three-stdlib": "^2.36.1",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.18"
   },
   "devDependencies": {
     "@arifszn/blog-js": "^2.0.6",
